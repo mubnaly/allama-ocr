@@ -1,0 +1,23 @@
+[Unit]
+Description=OCR pipeline service (layout -> route -> assemble)
+After=network.target
+
+[Service]
+Type=simple
+User=ocr
+WorkingDirectory=/opt/ocr-app
+Environment=OCR_PORT=8090
+Environment=OCR_DB=/var/lib/ocr/ocr.db
+Environment=OCR_DATA=/var/lib/ocr/data
+Environment=OCR_DICT=/opt/ocr-app/dict.json
+Environment=OCR_FIXDICT=/opt/ocr-app/fixdict.json
+Environment=OCR_PIPELINE=/opt/ocr-app
+# open page: no token, no basic auth
+Environment=MAX_UPLOAD_MB=300
+Environment=MAX_CONCURRENT_JOBS=1
+ExecStart=/usr/bin/python3 /opt/ocr-app/app.py --port 8090
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

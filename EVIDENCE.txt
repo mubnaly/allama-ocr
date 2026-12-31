@@ -1,0 +1,58 @@
+== book page text
+ demo3.pdf 
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#f6f7f9;color:#16181d}
+header{background:#16181d;color:#fff;padding:14px 22px;font-size:15px}
+main{max-width:1000px;margin:0 auto;padding:22px}
+h1{font-size:20px;margin:0 0 14px}
+.card{background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:16px;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:7px 9px;border-bottom:1px solid #eef0f3}
+th{color:#5b6472;font-weight:600;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px}
+.ok{background:#e6f4ea;color:#137333}.run{background:#e8f0fe;color:#1a56db}
+.pend{background:#f1f3f5;color:#5b6472}.fail{background:#fce8e6;color:#c5221f}
+.big{font-size:26px;font-weight:700}
+.muted{color:#5b6472;font-size:13px}
+pre{background:#0f1115;color:#e6e6e6;padding:14px;border-radius:8px;overflow:auto;direction:rtl}
+button{background:#1a56db;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px}
+input[type=file]{font-size:14px}
+ استخراج محتوى الكتب demo3.pdf 
+ خلص · 2/2 صفحة · 14.9 ثانية لكل صفحة في المتوسط 
+ المرحلة الرقم 
+ صناديق المعادلات (اتقصت) 10 (10) 
+ صناديق نص (اتقصت كصورة) 25 (13) 
+ كلمات محتاجة مراجعة بشرية 2 
+ تصحيحات قاموس (مسافة ١) 2 
+
+== page 1 view
+ صفحة 1 
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#f6f7f9;color:#16181d}
+header{background:#16181d;color:#fff;padding:14px 22px;font-size:15px}
+main{max-width:1000px;margin:0 auto;padding:22px}
+h1{font-size:20px;margin:0 0 14px}
+.card{background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:16px;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:7px 9px;border-bottom:1px solid #eef0f3}
+th{color:#5b6472;font-weight:600;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px}
+.ok{background:#e6f4ea;color:#137333}.run{background:#e8f0fe;color:#1a56db}
+.pend{background:#f1f3f5;color:#5b6472}.fail{background:#fce8e6;color:#c5221f}
+.big{font-size:26px;font-weight:700}
+.muted{color:#5b6472;font-size:13px}
+pre{background:#0f1115;color:#e6e6e6;padding:14px;border-radius:8px;overflow:auto;direction:rtl}
+button{background:#1a56db;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px}
+input[type=file]{font-size:14px}
+ استخراج محتوى الكتب صفحة 1 {"page": 1, "boxes": 27, "equation_boxes": 5, "equation_cropped": 5, "equation_with_margin": 3, "figure_boxes": 5, "figure_cropped": 5, "table_boxes": 0, "table_cropped": 0, "text_boxes": 15, "text_ocr": 8, "text_as_image": 7, "aside_boxes": 2, "figure_margin_ok": 2, "equation_margin_ok": 3} 
+ &lt;figure&gt;&lt;img src=&quot;/crops/c060033a/crops/page_01_fi_01.webp&quot;&gt;&lt;figcaption&gt;fi_01&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;figure&gt;&lt;img src=&quot;/crops/c060033a/crops/page_01_fi_02.webp&quot;&gt;&lt;figcaption&gt;fi_02&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;figure&gt;&lt;img src=&quot;/crops/c060033a/crops/page_01_tx_04.webp&quot;&gt;&lt;figcaption&gt;tx_04&lt;/figcaption&gt;&lt;/figure&gt;
+أهداف التعلم
+•أستطيع أن أستخدم الرموز في المعادلات لتمثيل القيم المجهولة. • أستطيع أن أستخدم النماذج الشريطية لتمثيل المسائل الكلامية وحلها. • أستطيع أن أحل المعادلات التي تحتوي على ىي متغيرات.
+&lt;figure&gt;&lt;img src=&quot;/crops/c060033a/crops/page_01_tx_07.webp&quot;&gt;&lt;figcaption&gt;tx_07&lt;/figcaption&gt;&lt;/figure&gt;
+استكشف
+استخدام المتغيرات ماذا نقصد بالتساوي؟ انظر إلى صورة المثلث. ما الذي تلاحظه؟ ناقش ملاحظاتك مع + 3خ ؟١ زميلك المجاور. ٨
+&lt;figure&gt;&lt;img src=&quot;/crops/c060033a/crops/page_01_fi_10.webp&quot;&gt;&lt;figcaption&gt;fi_10&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;figure&gt;&lt;img src=&quot;/crops/c060033a/crops/page_01_tx_11.webp&quot;&gt;&lt;figcaption&gt;tx_11&lt;/figcaption&gt;&lt;/figure&gt;
+. تعلم
