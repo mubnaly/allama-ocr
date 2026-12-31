@@ -122,6 +122,9 @@ th{color:#5b6472;font-weight:600;font-size:13px}
 .big{font-size:26px;font-weight:700}
 .muted{color:#5b6472;font-size:13px}
 pre{background:#0f1115;color:#e6e6e6;padding:14px;border-radius:8px;overflow:auto;direction:rtl}
+.md{line-height:2;font-size:16px}.md figure{margin:10px 0;text-align:center}
+.md img{max-width:100%;border:1px solid #e3e6ea;border-radius:6px}
+.md figcaption{font-size:12px;color:#5b6472}
 button{background:#1a56db;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px}
 input[type=file]{font-size:14px}
 """
@@ -201,21 +204,26 @@ def page_view(bid, pno):
     if not os.path.exists(md):
         return None
     text = open(md, encoding='utf-8').read()
+
     def fig(m):
-        alt, src = m.group(1), m.group(2)
+        alt, src = html.unescape(m.group(1)), html.unescape(m.group(2))
         if src.startswith('crops/'):
             src = src[len('crops/'):]
         return '<figure><img src="/crops/%s/%s"><figcaption>%s</figcaption></figure>' % (bid, src, alt)
+    # escape first, then put the image tags in: the other way round escaped the
+    # tags themselves and the page showed them as text
+    text = html.escape(text)
     text = re.sub(r'!\[([^\]]*)\]\(([^)]+)\)', fig, text)
+    text = text.replace('\n', '<br>')
     o = json.load(open(jf))
     st = o.get('stats', {})
     flagged = [(i['kind'], w) for i in o['items'] for w in (i.get('flagged') or [])]
     fixes = [(c['raw'], c['fixed'], c['distance']) for i in o['items'] for c in (i.get('corrections') or [])]
     body = """<div class="card"><h1>صفحة %d</h1><p class="muted">%s</p>
-<pre>%s</pre></div>
+<div class="md">%s</div></div>
 <div class="card"><h1>مراجعة بشرية (%d)</h1><p class="muted">%s</p></div>
 <div class="card"><h1>تصحيحات (%d)</h1><p class="muted">%s</p></div>""" % (
-        pno, json.dumps(st, ensure_ascii=False), html.escape(text),
+        pno, json.dumps(st, ensure_ascii=False), text,
         len(flagged), html.escape(' · '.join('%s:%s' % f for f in flagged) or 'مفيش'),
         len(fixes), html.escape(' · '.join('%s→%s(%d)' % f for f in fixes) or 'مفيش'))
     return page_html('صفحة %d' % pno, body)
