@@ -21,13 +21,16 @@ import fix
 import numpy as np, onnxruntime as ort, cv2, pymupdf
 
 sys.path.insert(0, '/workspace/study')
-LAYOUT = '/tmp/wr/models/layout/inference.onnx'
+# These three were hardcoded to /tmp/wr, which does not survive a reboot and was empty on
+# the box: the service came up, answered /health, and died on the first page. They read the
+# environment now, with defaults that point at where the models actually live.
+LAYOUT = os.environ.get('OCR_LAYOUT', '/opt/bookpipe/models/pp_doclayout_v4/inference.onnx')
 LABELS = ("abstract algorithm aside_text chart content display_formula doc_title figure_title "
           "footer footer_image footnote formula_number header header_image image inline_formula "
           "number paragraph_title reference reference_content seal table text vertical_text "
           "vision_footnote").split()
-WARAQA = '/tmp/wr/waraqa-v0.1.1-x86_64-unknown-linux-gnu/waraqa'
-MODEL_DIR = '/tmp/wr/models/v1-int8'
+WARAQA = os.environ.get('OCR_WARAQA', '/opt/waraqa/bin/waraqa')
+MODEL_DIR = os.environ.get('OCR_MODEL_DIR', '/opt/waraqa/models/waraqa/v1-int8')
 EQUATION = {'display_formula', 'inline_formula', 'formula_number'}
 FIGURE = {'image', 'chart', 'figure_title', 'seal', 'header_image', 'footer_image'}
 TABLE = {'table'}
