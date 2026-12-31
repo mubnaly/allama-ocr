@@ -74,6 +74,12 @@ def worker():
                                capture_output=True, text=True, timeout=1800)
             stats = {}
             jf = os.path.join(d, 'page_%02d.json' % page)
+            if not os.path.exists(jf):
+                # a page that produced nothing is a failure, not a page with
+                # zero boxes: the reader must see it in the list
+                open(os.path.join(d, 'page_%02d.error.txt' % page), 'w').write(
+                    (r.stderr or '')[-4000:])
+                raise RuntimeError('pipeline produced no JSON (rc=%s)' % r.returncode)
             mf = os.path.join(d, 'page_%02d.md' % page)
             if os.path.exists(jf):
                 o = json.load(open(jf))
