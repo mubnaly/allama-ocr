@@ -34,6 +34,10 @@ ASIDE = {'header', 'footer', 'number', 'footnote', 'vision_footnote'}
 TEXT = {'text', 'title', 'content', 'doc_title', 'paragraph_title', 'list', 'reference',
         'reference_content', 'vertical_text', 'abstract', 'aside_text', 'algorithm'}
 MARGIN_PX = 6          # at 300 dpi
+# a line that is Arabic prose plus a formula keeps its text AND gets a crop:
+# the text keeps it searchable, the crop shows what the OCR could not spell
+FORMULA = re.compile(r'[A-Za-z]\s*=\s*[0-9]|[0-9]\s*=\s*[A-Za-z]|[A-Za-z]\s*/\s*[0-9]'
+                     r'|[0-9]\s*/\s*[A-Za-z]|\u00d7|\u00b2|\u00b3|m/s|cm|nm|kg|Cm3|cm3', re.I)
 ARABIC = re.compile(r'[\u0621-\u064A]')
 
 
@@ -88,13 +92,10 @@ def save_webp(pix, path):
     """lossless WebP: same pixels as the PNG, about a fifth of the bytes. The
     owner allowed PNG or lossless WebP.
 
-    A crop that covers a whole page is a different problem: at 300 dpi a
-    1807x2557 pt page is 7530x10654 px, and the lossless WebP encoder needs the
-    RGB buffer plus its own working set - that is what killed the process on
-    math page 1 in a 2 GB box. The size has to be decided BEFORE the encoder
-    runs, not after: past BIG_CROP_PX the crop is written as PNG, which streams
-    to the file at the same pixels. Nothing is resized and nothing is tiled, so
-    the crop stays lossless.
+    Past BIG_CROP_PX the lossless WebP encoder needs the RGB buffer plus its own
+    working set, and that is what killed the process on a full-page crop in a
+    2 GB box. Above the cap the crop is written as PNG, which streams to the file
+    at the same pixels: nothing is resized and nothing is tiled.
 
     Returns the path actually written (the extension can change).
     """
@@ -138,9 +139,12 @@ def norm_word(w):
 
 
 def load_dict():
+    """the dictionary is mmapped, not loaded: 3.5 million strings in a Python
+    set cost ~700 MB at peak and the kernel kills the run on a small machine"""
     global _DICT
     if _DICT is None:
-        import lexicon; _DICT = lexicon.get('/workspace/pipe/dict.bin')
+        import lexicon
+        _DICT = lexicon.get(os.environ.get('OCR_DICT', '/workspace/pipe/dict.bin'))
     return _DICT
 
 
@@ -221,29 +225,39 @@ def run(book, page, outdir):
             path = os.path.join(outdir, 'crops', name)
             # a fixed margin is not enough: the layout box can sit inside the ink,
             # so grow the clip until the ink has 4 px of clear space on all sides
-            clear, margin_used, clip, zc = -1, MARGIN_PX, None, 300 / 72.0
+            clear, margin_used, clip = -1, MARGIN_PX, None
+            z300 = 300 / 72.0
             for mpx in (MARGIN_PX, 8, 12, 16, 24):
                 m = mpx / (300 / 72.0)
                 clip = pymupdf.Rect(max(pr.x0, x0 - m), max(pr.y0, y0 - m),
                                     min(pr.x1, x1 + m), min(pr.y1, y1 + m))
                 if clip.is_empty or clip.width < 3 or clip.height < 3:
                     break
-                # a full-page figure at 300 dpi is 35 MP of RGB and the webp
-                # encoder on top of it is what the kernel kills. Cap the crop
-                # at 8 MP and record the dpi that was actually used.
-                if (clip.width * zc) * (clip.height * zc) > 8e6:
-                    zc = (8e6 / (clip.width * clip.height)) ** 0.5
+                # the clearance check runs on a reduced copy so the loop does
+                # not allocate 35 MP five times; the px are converted back to
+                # 300 dpi before the 4 px rule is applied. The saved crop is
+                # never resized: it is rendered once at 300 dpi.
+                zc = z300
+                if (clip.width * zc) * (clip.height * zc) > 12e6:
+                    zc = (12e6 / (clip.width * clip.height)) ** 0.5
                 doc[page - 1].get_pixmap(matrix=pymupdf.Matrix(zc, zc),
                                          clip=clip).save('/tmp/chk.png')
-                clear, margin_used = clearance('/tmp/chk.png'), mpx
+                clear, margin_used = int(clearance('/tmp/chk.png') / (zc / z300)), mpx
                 if clear >= 4:
                     break
             if clip is None or clip.is_empty or clip.width < 3 or clip.height < 3:
                 stats['degenerate_skipped'] = stats.get('degenerate_skipped', 0) + 1
                 continue
             dbg('crop', kind, i)
-            path = save_webp(doc[page - 1].get_pixmap(matrix=pymupdf.Matrix(zc, zc), clip=clip), path)
-            name = os.path.basename(path)   # the extension can change past 8 MP
+            pix = doc[page - 1].get_pixmap(matrix=pymupdf.Matrix(z300, z300), clip=clip)
+            if pix.width * pix.height > 8e6:
+                # above 8 MP: PNG, same pixels. Never resized, because resizing
+                # is exactly the loss the pipeline promises not to make.
+                path = os.path.splitext(path)[0] + '.png'
+                pix.save(path, 'png')
+                name = os.path.basename(path)
+            else:
+                save_webp(pix, path)
             stats[kind + '_cropped'] += 1
             if clear >= 4:
                 stats[kind + '_margin_ok'] = stats.get(kind + '_margin_ok', 0) + 1
@@ -284,18 +298,33 @@ def run(book, page, outdir):
             text, fixes, flags = text, [], []
         if text.strip() and m['text_ok']:
             stats['text_ocr'] += 1
+            formula_crop = None
+            if FORMULA.search(text):
+                clip2 = pymupdf.Rect(max(pr.x0, x0 - 2), max(pr.y0, y0 - 2),
+                                     min(pr.x1, x1 + 2), min(pr.y1, y1 + 2))
+                if not clip2.is_empty and clip2.width > 3 and clip2.height > 3:
+                    zs = 300 / 72.0
+                    if (clip2.width * zs) * (clip2.height * zs) > 8e6:
+                        zs = (8e6 / (clip2.width * clip2.height)) ** 0.5
+                    nm = 'page_%02d_sf_%02d.webp' % (page, i)
+                    save_webp(doc[page - 1].get_pixmap(matrix=pymupdf.Matrix(zs, zs),
+                                                       clip=clip2),
+                              os.path.join(outdir, 'crops', nm))
+                    formula_crop = 'crops/' + nm
+                    stats['formula_crop'] = stats.get('formula_crop', 0) + 1
             items.append({'kind': 'text', 'label': lab, 'score': b['score'],
                           'box_pdf': [round(v, 1) for v in (x0, y0, x1, y1)],
                           'text': text, **m, 'corrections': fixes, 'flagged': flags,
-                          'lines': [{'text': l['text'], 'conf': round(l['conf'], 3),
+                          'formula_crop': formula_crop, 'lines': [{'text': l['text'], 'conf': round(l['conf'], 3),
                                      'box_200dpi': [round(v, 1) for v in l['box']]} for l in lines]})
         else:
             # a line the layout calls text but the reader cannot read as Arabic:
             # keep it as an image rather than ship mangled characters
             stats['text_as_image'] += 1
-            name = os.path.basename(save_webp(
-                doc[page - 1].get_pixmap(matrix=pymupdf.Matrix(300 / 72.0, 300 / 72.0), clip=clip),
-                os.path.join(outdir, 'crops', 'page_%02d_tx_%02d.webp' % (page, i))))
+            name = 'page_%02d_tx_%02d.webp' % (page, i)
+            save_webp(doc[page - 1].get_pixmap(matrix=pymupdf.Matrix(300 / 72.0, 300 / 72.0),
+                                               clip=clip),
+                      os.path.join(outdir, 'crops', name))
             items.append({'kind': 'text_image', 'label': lab, 'score': b['score'],
                           'box_pdf': [round(v, 1) for v in (x0, y0, x1, y1)],
                           'text': text, **m, 'corrections': fixes, 'flagged': flags,
@@ -309,6 +338,9 @@ def run(book, page, outdir):
             continue
         else:
             md.append(it['text'])
+            if it.get('formula_crop'):
+                md.append('![%s](%s)' % (it['formula_crop'].split('/')[-1].replace('.webp', ''),
+                                         it['formula_crop']))
     page_doc = {'page': page, 'book': book, 'page_pdf_points': [round(v, 1) for v in
                 (pr.x0, pr.y0, pr.x1, pr.y1)], 'stats': stats, 'items': items}
     json.dump(page_doc, open(os.path.join(outdir, 'page_%02d.json' % page), 'w'),

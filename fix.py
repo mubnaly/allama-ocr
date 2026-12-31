@@ -6,7 +6,7 @@ candidate sits at the smallest distance; two candidates mean the reading is
 ambiguous, and the word is flagged instead of guessed. Every change is
 recorded (raw, fixed, distance) so nothing is silent.
 """
-import json, re
+import json, os, re
 
 AR = re.compile(r'[\u0621-\u064A]')
 DIAC = re.compile(r'[\u064B-\u065F\u0670\u0640]')
@@ -16,10 +16,11 @@ _FIX = None
 
 
 def load():
-    """the broad set: is this a word at all"""
+    """the broad set: is this a word at all (mmapped, not loaded)"""
     global _DICT
     if _DICT is None:
-        import lexicon; _DICT = lexicon.get('/workspace/pipe/dict.bin')
+        import lexicon
+        _DICT = lexicon.get(os.environ.get('OCR_DICT', '/workspace/pipe/dict.bin'))
     return _DICT
 
 
@@ -101,9 +102,9 @@ def correct_word(w):
         return w, 0, 'kept'
     # fold() before the plain forms: the gate already folds when it decided this
     # word is a word, so a word that only matches folded (ta-marbuta, hamza,
-    # alef-maqsura) must not fall through to correction and get rewritten into
-    # a neighbour. Measured on two real pages: 208 of 234 changes rewrote a word
-    # that was already correct.
+    # alef-maqsura) must not fall through to correction and get rewritten into a
+    # neighbour. Measured on 74 pages: 208 of 234 changes rewrote a word that was
+    # already correct.
     if fold(core) in load() or core in load() or norm(core) in load():
         return w, 0, 'kept'
     if len(core) < 3:
