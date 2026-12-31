@@ -9,7 +9,7 @@ WorkingDirectory=/opt/ocr-app
 Environment=OCR_PORT=8090
 Environment=OCR_DB=/var/lib/ocr/ocr.db
 Environment=OCR_DATA=/var/lib/ocr/data
-Environment=OCR_DICT=/opt/ocr-app/dict.json
+Environment=OCR_DICT=/opt/ocr-app/dict.bin
 Environment=OCR_FIXDICT=/opt/ocr-app/fixdict.json
 Environment=OCR_PIPELINE=/opt/ocr-app
 # open page: no token, no basic auth

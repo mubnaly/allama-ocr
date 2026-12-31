@@ -40,8 +40,8 @@
 
 | الملف | الحجم | الغرض |
 |---|---|---|
-| `dict.json` | ٣٬٤٨٩٬٣٣٧ كلمة | «دي كلمة ولا مش كلمة» — بوابة النص |
-| `fixdict.json` | ٦٠٬٠٠٠ كلمة (الأكثر تكرارًا) | «هي أنسب لكلمة إيه» — التصحيح |
+| `dict.bin` | ٣٬٤٨٩٬٣٣٧ كلمة | «دي كلمة ولا مش كلمة» — بوابة النص |
+| `fixdict.bin` | ٦٠٬٠٠٠ كلمة (الأكثر تكرارًا) | «هي أنسب لكلمة إيه» — التصحيح |
 
 القاموس العام الكبير **مش** صالح لقرار التصحيح: أي خربطة عربية قصيرة ليها مدخل فيه.
 
@@ -50,8 +50,8 @@
 ```bash
 export OCR_DB=/var/lib/ocr/ocr.db          # الحالة (SQLite)
 export OCR_DATA=/var/lib/ocr/data          # الملفات المرفوعة والناتج والصور
-export OCR_DICT=/opt/ocr-app/dict.json
-export OCR_FIXDICT=/opt/ocr-app/fixdict.json
+export OCR_DICT=/opt/ocr-app/dict.bin
+export OCR_FIXDICT=/opt/ocr-app/fixdict.bin
 export OCR_PIPELINE=/opt/ocr-app           # مكان pipeline.py و fix.py
 export MAX_UPLOAD_MB=300                   # سقف حجم الملف (حماية ديسك)
 export MAX_CONCURRENT_JOBS=1               # عدد الصفحات اللي بتتعالج في نفس الوقت
@@ -77,9 +77,10 @@ sudo systemctl enable --now ocr-app
 app.py             الصفحة + العامل (مكتبة بايثون القياسية بس)
 pipeline.py        الأنبوب: layout → توجيه → قص → تجميع
 fix.py             المرحلة ٤: القاموس والمطابقة الضبابية
+lexicon.py         فحص الكلمة في ٣٫٥ مليون كلمة بدون تحميلها في الذاكرة (mmap)
 ocr-app.service    systemd
-dict.json          (مش في الريبو — ٦٠ ميجا)
-fixdict.json       (مش في الريبو — ١ ميجا)
+dict.bin          (مش في الريبو — ٦٠ ميجا)
+fixdict.bin       (مش في الريبو — ١ ميجا)
 ```
 
 ## اللي لسه مش موجود
